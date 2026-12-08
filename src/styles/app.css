@@ -1,0 +1,199 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter/opsz.css';
+@import '@fontsource-variable/jetbrains-mono/wght.css';
+@import 'lenis/dist/lenis.css';
+@import '@fontsource/amiri/arabic-400.css';
+
+/* The archived earlier version of the site is not part of the build. */
+@source not '../../_archive';
+
+@theme {
+  /* Black, white and three greys. No accent colour. */
+  --color-*: initial;
+  --color-ink: #0a0a0a;
+  --color-paper: #fafafa;
+  --color-grey-800: #262626;
+  --color-grey-600: #5c5c5c;
+  --color-grey-400: #a3a3a3;
+
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
+  --font-arabic: 'Amiri', serif;
+}
+
+/* Tone-aware aliases, set by .tone-dark / .tone-light. `inline` makes utilities read
+   var(--fg) etc. where they are used, so a section's tone applies to everything inside it. */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+}
+
+@layer base {
+  .tone-dark {
+    --bg: var(--color-ink);
+    --fg: var(--color-paper);
+    --muted: var(--color-grey-400);
+    --line: var(--color-grey-800);
+  }
+  .tone-light {
+    --bg: var(--color-paper);
+    --fg: var(--color-ink);
+    --muted: var(--color-grey-600);
+    --line: rgb(163 163 163 / 0.55);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    font-optical-sizing: auto;
+  }
+  body {
+    @apply bg-bg text-fg font-sans antialiased;
+  }
+  ::selection {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* Above-the-fold elements start hidden only when the inline head script has
+     confirmed JS runs and motion is allowed. Without JS they are simply visible. */
+  html.motion [data-prehide] {
+    opacity: 0;
+  }
+}
+
+@utility display {
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+@utility label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+@keyframes cue {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translateY(8px);
+    opacity: 1;
+  }
+}
+
+/* --- "Ask AI" button: a light travels round the border to draw the eye --- */
+@property --ask-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.ask-glow {
+  position: relative;
+  isolation: isolate;
+  border-radius: 9999px;
+}
+.ask-glow::before,
+.ask-glow::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--ask-angle),
+    var(--color-grey-600) 0deg,
+    var(--color-paper) 60deg,
+    var(--color-grey-600) 130deg,
+    var(--color-grey-600) 180deg,
+    var(--color-paper) 240deg,
+    var(--color-grey-600) 310deg
+  );
+  animation: ask-spin 3.2s linear infinite;
+}
+.ask-glow::after {
+  inset: -5px;
+  filter: blur(12px);
+  opacity: 0.75;
+}
+
+@keyframes ask-spin {
+  to {
+    --ask-angle: 360deg;
+  }
+}
+
+/* --- Flow connectors in the "ten tools or one system" section --- */
+.flow-line {
+  position: relative;
+  width: 2px;
+  height: 2rem;
+  overflow: hidden;
+  background: var(--line);
+}
+/* Running: a pulse travels down the line, forever. */
+.flow-line[data-flow='live']::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 60%;
+  background: linear-gradient(to bottom, transparent, var(--fg));
+  animation: flow-down 1.3s linear infinite;
+  animation-delay: var(--flow-delay, 0s);
+}
+/* Not running: dashed and still. */
+.flow-line[data-flow='idle'] {
+  background: repeating-linear-gradient(to bottom, var(--muted) 0 4px, transparent 4px 9px);
+  opacity: 0.6;
+}
+
+@keyframes flow-down {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(170%);
+  }
+}
+
+@keyframes live-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.7);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ask-glow::before,
+  .ask-glow::after {
+    animation: none;
+  }
+  .flow-line[data-flow='live'] {
+    background: var(--fg);
+  }
+  .flow-line[data-flow='live']::after {
+    display: none;
+  }
+}

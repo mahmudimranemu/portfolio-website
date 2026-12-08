@@ -1,0 +1,6 @@
+{
+  "redirects": [
+    { "source": "/uk-islamic-organisations", "destination": "/charity-nonprofit", "permanent": true },
+    { "source": "/real-estate-investment", "destination": "/real-estate", "permanent": true }
+  ]
+}

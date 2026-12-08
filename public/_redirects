@@ -1,0 +1,5 @@
+# Cloudflare Pages / Netlify. Old addresses forward to their new pages.
+/uk-islamic-organisations   /charity-nonprofit   301
+/uk-islamic-organisations/  /charity-nonprofit   301
+/real-estate-investment   /real-estate   301
+/real-estate-investment/  /real-estate   301
